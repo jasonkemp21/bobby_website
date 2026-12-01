@@ -25,6 +25,26 @@ Then open http://localhost:8095. Online booking and the request form load from H
 - Every "Book online" button opens the Housecall Pro booking window on the page. If their script is blocked,
   the button falls back to the same booking page in a new tab.
 - The contact page embeds the Housecall Pro lead form. Submissions land in Housecall Pro as leads.
+- What a customer can pick in the booking window comes from the Housecall Pro Price Book, not from this site.
+  Each service there has a "Show the service in Online Booking" switch and a "Book this service as a Job or
+  Estimate" choice. To offer only "Request an appointment" and "Request an estimate", add those two as
+  services, switch them on, and switch every other service off.
+
+## How the services are organised
+
+The site is built around two trades, Plumbing and HVAC, both in `src/content.py`.
+
+- `PLUMBING` is the plumbing page. The services listed on it are the entries in `SERVICES` marked
+  `"parent": "plumbing"` (water heaters, water filtration and softeners). Each has its own page.
+- The `hvac` entry in `SERVICES` is the HVAC page. Its `commercial` block is the rooftop unit section,
+  reached at `hvac.html#commercial`, and its `split` block is the pair of cards on the services page.
+- `HOME_INTRO` is the first paragraph on the home page and `TRIAGE` is the "What do you need?" box beside it.
+
+## Reviews
+
+Paste real customer reviews into `REVIEWS` in `src/content.py` and put the Google Business Profile link in
+`google_profile` in `SITE`. The home page then shows a reviews section, the footer links to the profile,
+and the link is passed to search engines. With both left empty nothing is shown.
 
 ## Job photos
 

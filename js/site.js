@@ -42,7 +42,8 @@
   if (doc.documentElement.hasAttribute('data-bundle')) {
     var pages = {};
     doc.querySelectorAll('[data-page]').forEach(function (el) { pages[el.getAttribute('data-page')] = el; });
-    var show = function (slug, scroll) {
+    var pending = null; // a section to scroll to once its page is showing
+    var show = function (slug, scroll, anchor) {
       if (!pages[slug]) slug = 'home';
       Object.keys(pages).forEach(function (k) { pages[k].classList.toggle('is-on', k === slug); });
       doc.title = pages[slug].getAttribute('data-title');
@@ -51,21 +52,24 @@
         if (a.getAttribute('data-nav') === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
       closeMenu();
-      if (scroll) window.scrollTo(0, 0);
+      var target = anchor && doc.getElementById(anchor);
+      if (target) target.scrollIntoView();
+      else if (scroll) window.scrollTo(0, 0);
     };
     var fromHash = function () { return (location.hash || '').replace('#', '') || 'home'; };
     doc.addEventListener('click', function (e) {
       var a = e.target.closest('a[href]');
       if (!a) return;
-      var m = /^([a-z0-9-]+)\.html$/.exec(a.getAttribute('href'));
+      var m = /^([a-z0-9-]+)\.html(?:#([a-z0-9-]+))?$/.exec(a.getAttribute('href'));
       if (!m) return;
       e.preventDefault();
       var slug = m[1] === 'index' ? 'home' : m[1];
-      if (fromHash() === slug) { show(slug, true); return; }
+      if (fromHash() === slug) { show(slug, true, m[2]); return; }
+      pending = m[2] || null;
       try { location.hash = slug; } catch (err) { /* hash not writable here */ }
-      show(slug, true);
+      show(slug, true, m[2]);
     });
-    window.addEventListener('hashchange', function () { show(fromHash(), true); });
+    window.addEventListener('hashchange', function () { show(fromHash(), true, pending); pending = null; });
     show(fromHash(), false);
   }
 })();

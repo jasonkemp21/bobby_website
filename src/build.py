@@ -17,7 +17,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from content import SITE, OWNERS, TO_CONFIRM, SERVICES, AREA_PAGES, AREAS_SHORT, JOBS, HOME_JOBS  # noqa: E402
+from content import (SITE, OWNERS, REVIEWS, TO_CONFIRM, HOME_INTRO, TRIAGE, PLUMBING, SERVICES,  # noqa: E402
+                     AREA_PAGES, AREAS_SHORT, JOBS, HOME_JOBS)
 from areamap import area_map_svg  # noqa: E402
 
 BOOK_URL = f"https://book.housecallpro.com/book/{SITE['hcp_org']}/{SITE['hcp_book_token']}?v2=true"
@@ -32,6 +33,7 @@ ICONS = {
     "wrench": '<path d="M15.2 3.6a4.6 4.6 0 0 0-4.3 6.2L4 16.7V20h3.3l6.9-6.9a4.6 4.6 0 0 0 6.2-4.3l-3 1.1-2.1-2.1z"/>',
     "tank": '<rect x="7" y="3" width="10" height="16"/><path d="M9 19v2M15 19v2M10 7h4"/><path d="M12 10.5c1.1 1.3 1.7 2.1 1.7 3a1.7 1.7 0 0 1-3.4 0c0-.9.6-1.7 1.7-3z"/>',
     "hvac": '<rect x="4" y="4" width="16" height="16"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10"/>',
+    "roof": '<path d="M3 20.5h18M5 20.5V11h14v9.5"/><rect x="8.5" y="5.5" width="7" height="5.5"/><path d="M10.5 8.200h3"/>',
     "drop": '<path d="M12 3.5l4.2 6.2a5.2 5.2 0 1 1-8.4 0z"/>',
     "flame": '<path d="M12 3c.6 3.2 5 5.2 5 10.2A5 5 0 0 1 7 13.2c0-1.9.9-3.1 2-4.1.1 1.8.9 2.9 2 3 .2-3-.6-5.400 1-9.100z"/>',
     "snow": '<path d="M12 2.5v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/><path d="M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
@@ -59,8 +61,13 @@ def call(cls="btn btn--line", label=None):
 
 NAV = [("services", "Services"), ("service-areas", "Service areas"), ("about", "About"), ("contact", "Contact")]
 NAV_GROUP = {s["slug"]: "services" for s in SERVICES}
+NAV_GROUP[PLUMBING["slug"]] = "services"
 NAV_GROUP.update({a["slug"]: "service-areas" for a in AREA_PAGES})
 BASE = f"{SITE['town']}, {SITE['state']}"
+# The two trades the site is organised around, in the order they are shown.
+HVAC = next(s for s in SERVICES if s["slug"] == "hvac")
+TRADES = [PLUMBING, HVAC]
+PLUMBING_SERVICES = [s for s in SERVICES if s.get("parent") == "plumbing"]
 
 
 def href(slug):
@@ -95,7 +102,10 @@ def footer():
         lic.append("PA Home Improvement Contractor # to be added")
     lic += [E(x) for x in SITE["other_licenses"]]
     lic.append("Insured")
-    svc = "".join(f'<li><a href="{s["slug"]}.html">{s["name"]}</a></li>' for s in SERVICES)
+    svc = f'<li><a href="plumbing.html">{PLUMBING["name"]}</a></li>'
+    svc += "".join(f'<li class="sub"><a href="{s["slug"]}.html">{s["name"]}</a></li>' for s in PLUMBING_SERVICES)
+    svc += f'<li><a href="hvac.html">{HVAC["name"]}</a></li><li class="sub"><a href="hvac.html#commercial">Commercial rooftop units</a></li>'
+    rev = f'<li><a href="{E(SITE["google_profile"])}" target="_blank" rel="noopener">Reviews on Google</a></li>' if SITE["google_profile"] else ""
     areas = "".join(f'<li><a href="{a["slug"]}.html">{a["name"]}</a></li>' for a in AREA_PAGES)
     mails = "".join(f'<li><a href="mailto:{o["email"]}">{o["email"]}</a><span class="foot__sub">{o["trade"]}</span></li>' for o in OWNERS)
     return f"""<footer class="foot"><div class="wrap">
@@ -113,7 +123,7 @@ def footer():
       <h4>Service areas</h4>
       <ul>{areas}<li><a href="service-areas.html">Full map and town list</a></li></ul>
       <h4 style="margin-top:22px">Company</h4>
-      <ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+      <ul><li><a href="about.html">About</a></li>{rev}<li><a href="contact.html">Contact</a></li></ul>
     </div>
     <div>
       <h4>Contact</h4>
@@ -206,20 +216,45 @@ def faq_block(faqs):
     return f'<div class="faq">{items}</div>'
 
 
+# ---------------------------------------------------------------- shared blocks
+
+def trade_cards(points=True):
+    """The two top-level cards: Plumbing and HVAC."""
+    out = ""
+    for tr in TRADES:
+        pts = "<ul>" + "".join(f"<li>{x}</li>" for x in tr["card_points"]) + "</ul>" if points else ""
+        out += f'<a class="cat__c" href="{tr["slug"]}.html">{icon(tr["icon"], True)}<h3 class="h3">{tr["name"]}</h3><p>{tr["card"]}</p>{pts}<span class="more">{tr["name"]}</span></a>'
+    return f'<div class="cat cat--2">{out}</div>'
+
+
+def reviews_block():
+    """Customer reviews from REVIEWS in content.py and a link to the Google profile. Nothing until one of them is filled in."""
+    url = SITE["google_profile"]
+    if not REVIEWS and not url:
+        return ""
+    cards = ""
+    for r in REVIEWS[:6]:
+        n = int(r.get("stars", 5))
+        cards += f'<figure class="rev"><p class="rev__stars" aria-label="{n} out of 5 stars">{"&#9733;" * n}</p><blockquote>{E(r["text"])}</blockquote><figcaption><b>{E(r["name"])}</b><span>Google review</span></figcaption></figure>'
+    grid = f'<div class="revs">{cards}</div>' if cards else ""
+    link = f'<p style="margin-top:28px"><a class="btn" href="{E(url)}" target="_blank" rel="noopener">Read our reviews on Google</a></p>' if url else ""
+    return f"""<section class="sec sec--shop"><div class="wrap">
+  <div class="sec-head sec-head--one"><div><p class="label">Reviews</p><h2 class="h2">What customers say</h2></div></div>
+  {grid}{link}
+</div></section>
+
+"""
+
+
 # ---------------------------------------------------------------- pages
 
 def page_home():
-    bob, joe = OWNERS
-    cards = ""
-    for s in SERVICES:
-        pts = "".join(f"<li>{p}</li>" for p in s["card_points"])
-        cards += f'<a class="cat__c" href="{s["slug"]}.html">{icon(s["icon"], True)}<h3 class="h3">{s["name"]}</h3><p>{s["card"]}</p><ul>{pts}</ul><span class="more">{s["name"]}</span></a>'
-    triage = "".join(f'<a href="{s["slug"]}.html"><div>{s["triage"][0]}<span>{s["triage"][1]}</span></div></a>' for s in SERVICES)
+    triage = "".join(f'<a href="{link}"><div>{q}<span>{sub}</span></div></a>' for q, sub, link in TRIAGE)
     return f"""<section class="hero on-dark"><div class="wrap hero__in">
   <div>
     <p class="label">{BASE} &middot; Delaware County &middot; The Main Line</p>
     <h1 class="h1">Heating, cooling and water systems, installed by the owners</h1>
-    <p class="lede">Kennedy &amp; Smith Mechanical is {bob['name']}, a master plumber, and {joe['name']}, a senior HVAC technician. We replace heating and cooling systems, install water heaters and fit water filtration and softeners in homes across {AREAS_SHORT}.</p>
+    <p class="lede">{HOME_INTRO}</p>
     <div class="btns">{book()}{call()}</div>
     <ul class="hero__facts"><li>PA contractor #{E(SITE['pa_hic'])}</li><li>Owner-operated</li><li>Price before work starts</li></ul>
   </div>
@@ -238,8 +273,8 @@ def page_home():
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><div><p class="label">What we do</p><h2 class="h2">A short list, done properly</h2></div><p class="lede grey">We are a two-man shop, so we stick to the installs we do best: heating and cooling systems, water heaters and water treatment.</p></div>
-  <div class="cat">{cards}</div>
+  <div class="sec-head"><div><p class="label">What we do</p><h2 class="h2">Plumbing and HVAC</h2></div><p class="lede grey">On the plumbing side we replace water heaters and fit water treatment. On the HVAC side we replace heating and cooling systems in homes and rooftop units on commercial buildings.</p></div>
+  {trade_cards()}
 </div></section>
 
 <section class="sec sec--shop"><div class="wrap">
@@ -274,7 +309,7 @@ def page_home():
   <figure class="photo">{job_img("ac-pair", "(max-width: 860px) 90vw, 540px")}</figure>
 </div></section>
 
-{book_band("Book a visit online", "Choose the service and a time that suits you. We confirm the appointment and send a reminder before we arrive.")}"""
+{reviews_block()}{book_band("Book a visit online", "Request an appointment or an estimate and pick a time that suits you. We confirm it and send a reminder before we arrive.")}"""
 
 
 def map_block():
@@ -294,16 +329,53 @@ def towns_block(link=False, full=False):
 
 
 def page_services():
-    rows = ""
-    for s in SERVICES:
-        rows += f"""<a class="cat__c" href="{s['slug']}.html">{icon(s['icon'], True)}<h3 class="h3">{s['name']}</h3><p>{s['lede']}</p><ul>{"".join(f"<li>{x}</li>" for x in s['handle'][:5])}</ul><span class="more">{s['name']}</span></a>"""
-    return phead([("Services", None)], "What we install", "Three kinds of jobs, each one done start to finish by the owners, for homes across " + AREAS_SHORT + ".") + f"""
-<section class="sec"><div class="wrap"><div class="cat">{rows}</div></div></section>
+    def card(ic, name, text, points, link):
+        return f'<a class="cat__c" href="{link}">{icon(ic, True)}<h3 class="h3">{name}</h3><p>{text}</p><ul>{"".join(f"<li>{x}</li>" for x in points)}</ul><span class="more">{name}</span></a>'
+    plumb = "".join(card(s["icon"], s["name"], s["lede"], s["handle"][:4], s["slug"] + ".html") for s in PLUMBING_SERVICES)
+    hvac = "".join(card(c["icon"], c["name"], c["text"], c["points"], c["href"]) for c in HVAC["split"])
+    return phead([("Services", None)], "Plumbing and HVAC", "Two trades, each handled start to finish by the owner who does that work, for homes and businesses across " + AREAS_SHORT + ".") + f"""
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><div><p class="label">{PLUMBING['name']}</p><h2 class="h2">Water heaters and water treatment</h2></div><p class="lede grey">{PLUMBING['lede']}</p></div>
+  <div class="cat cat--2">{plumb}</div>
+  <p style="margin-top:24px"><a class="more" href="plumbing.html">More about our plumbing</a></p>
+</div></section>
 <section class="sec sec--shop"><div class="wrap">
+  <div class="sec-head"><div><p class="label">{HVAC['name']}</p><h2 class="h2">{HVAC['h1']}</h2></div><p class="lede grey">{HVAC['lede']}</p></div>
+  <div class="cat cat--2">{hvac}</div>
+</div></section>
+<section class="sec"><div class="wrap">
   {STEPS_HEAD}
   {STEPS}
 </div></section>
 {book_band("Not sure which one you need?", "Describe what is going on when you book or call. We will sort out the rest.")}"""
+
+
+def page_plumbing():
+    rows = ""
+    for i, s in enumerate(PLUMBING_SERVICES):
+        pts = "".join(f"<li>{x}</li>" for x in s["handle"][:5])
+        rows += f"""<section class="sec{' sec--shop' if i % 2 else ''}"><div class="wrap feat{' feat--flip' if i % 2 else ''}">
+  <div class="feat__pic"><figure class="photo photo--tall">{job_img(s['photo'], "(max-width: 860px) 90vw, 440px", lazy=bool(i))}</figure></div>
+  <div>
+    <p class="label">{PLUMBING['name']}</p>
+    <h2 class="h2">{s['name']}</h2>
+    <p class="lede grey" style="margin-top:16px">{s['lede']}</p>
+    <ul class="ticks">{pts}</ul>
+    <p style="margin-top:26px"><a class="more" href="{s['slug']}.html">{s['name']}</a></p>
+  </div>
+</div></section>
+"""
+    n = len(PLUMBING_SERVICES)
+    return phead([("Services", "services.html"), (PLUMBING["name"], None)], PLUMBING["h1"], PLUMBING["lede"]) + f"""
+{rows}<section class="sec{' sec--shop' if n % 2 else ''}"><div class="wrap">
+  {STEPS_HEAD}
+  {STEPS}
+</div></section>
+<section class="sec{'' if n % 2 else ' sec--shop'}"><div class="wrap">
+  <div class="sec-head sec-head--one"><div><p class="label">Also from Kennedy &amp; Smith</p><h2 class="h2">The other trade</h2></div></div>
+  <div class="acards"><a href="hvac.html"><h3 class="h3">{HVAC['name']}</h3><p>{HVAC['card']}</p><span class="more">{HVAC['name']}</span></a></div>
+</div></section>
+{book_band(PLUMBING['cta'][0], PLUMBING['cta'][1])}"""
 
 
 def page_service(s):
@@ -323,6 +395,12 @@ def page_service(s):
   {signs_html}
   <div class="note" style="margin-top:40px"><h3 class="h3">{E(s['local'][0])}</h3><p>{E(s['local'][1])}</p></div>""",
     ]
+    c = s.get("commercial")
+    if c:
+        # second on the page, so a business owner finds it without scrolling past the home-heating material
+        blocks.insert(1, f"""<div class="sec-head" id="commercial"><div><p class="label">{c['label']}</p><h2 class="h2">{c['h']}</h2></div><p class="lede grey">{c['lede']}</p></div>
+  <ul class="sheet">{"".join(f"<li>{x}</li>" for x in c['items'])}</ul>
+  <div class="note" style="margin-top:40px"><h3 class="h3">{E(c['note'][0])}</h3><p>{E(c['note'][1])}</p></div>""")
     if s["jobs"]:
         blocks.append(f"""<div class="sec-head sec-head--one"><div><p class="label">Our work</p><h2 class="h2">{s['jobs_h']}</h2></div></div>
   {jobs_grid(s['jobs'])}""")
@@ -336,7 +414,11 @@ def page_service(s):
     ]
     # white and grey bands alternate down the page, however many blocks this service has
     body = "\n\n".join(f'<section class="sec{" sec--shop" if i % 2 else ""}"><div class="wrap">\n  {b}\n</div></section>' for i, b in enumerate(blocks))
-    return phead([("Services", "services.html"), (s["name"], None)], s["h1"], s["lede"], s["photo"]) + "\n" + body + "\n\n" + book_band(s["cta"][0], s["cta"][1])
+    crumbs = [("Services", "services.html")]
+    if s.get("parent"):
+        crumbs.append((PLUMBING["name"], "plumbing.html"))
+    crumbs.append((s["name"], None))
+    return phead(crumbs, s["h1"], s["lede"], s["photo"]) + "\n" + body + "\n\n" + book_band(s["cta"][0], s["cta"][1])
 
 
 def page_areas():
@@ -360,9 +442,6 @@ def page_areas():
 
 def page_area(a):
     facts = "".join(f"<div><dt>{E(t)}</dt><dd>{E(d)}</dd></div>" for t, d in a["facts"])
-    svc = ""
-    for s in SERVICES:
-        svc += f'<a class="cat__c" href="{s["slug"]}.html">{icon(s["icon"], True)}<h3 class="h3">{s["name"]}</h3><p>{s["card"]}</p><span class="more">{s["name"]}</span></a>'
     return phead([("Service areas", "service-areas.html"), (a["name"], None)], a["h1"], a["lede"]) + f"""
 <section class="sec"><div class="wrap split split--top">
   <div>
@@ -376,7 +455,7 @@ def page_area(a):
 </div></section>
 <section class="sec sec--shop"><div class="wrap">
   <div class="sec-head sec-head--one"><div><p class="label">What we do here</p><h2 class="h2">Services {a['where']}</h2></div></div>
-  <div class="cat">{svc}</div>
+  {trade_cards()}
 </div></section>
 {book_band("Need someone out?", "Book a visit online or call " + TEL + ".")}"""
 
@@ -472,10 +551,11 @@ def page_thanks():
 
 def pages(bundle=False):
     out = [
-        ("home", "Kennedy & Smith Mechanical | HVAC Replacement, Water Heaters & Water Treatment | Delaware County & Main Line",
-         "Owner-operated plumbing and HVAC company in Havertown, PA. Heating and cooling replacement, water heaters, and water filtration and softeners for Delaware County and the Main Line. Book online.", page_home()),
-        ("services", "Services | HVAC Replacement, Water Heaters & Water Treatment | Kennedy & Smith Mechanical",
-         "Heating and cooling system replacement, water heater replacement, and water filtration and softeners for homes in Delaware County and on the Main Line.", page_services()),
+        ("home", "Kennedy & Smith Mechanical | Plumbing & HVAC | Delaware County & Main Line",
+         "Locally owned and operated plumbing and HVAC company in Havertown, PA. Water heaters, water treatment, heating and cooling replacement and commercial rooftop units for Delaware County and the Main Line. Book online.", page_home()),
+        ("services", "Plumbing & HVAC Services | Kennedy & Smith Mechanical",
+         "Plumbing: water heaters and water treatment. HVAC: heating and cooling replacement for homes and rooftop units for commercial buildings. Delaware County and the Main Line.", page_services()),
+        (PLUMBING["slug"], PLUMBING["title"], PLUMBING["desc"], page_plumbing()),
     ]
     out += [(s["slug"], s["title"], s["desc"], page_service(s)) for s in SERVICES]
     out += [
@@ -506,6 +586,8 @@ def schema(slug):
             "founder": [{"@type": "Person", "name": o["name"], "jobTitle": o["role"]} for o in OWNERS],
             "potentialAction": {"@type": "ReserveAction", "target": BOOK_URL, "name": "Book online"},
         }
+        if SITE["google_profile"]:
+            biz["sameAs"] = [SITE["google_profile"]]
         blocks.append(biz)
     for s in SERVICES:
         if s["slug"] == slug:

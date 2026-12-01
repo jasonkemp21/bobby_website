@@ -20,6 +20,8 @@ SITE = {
     "pa_hic": "PA162454",
     # Municipal licenses worth listing, e.g. "Master Plumber #12345". Empty until known.
     "other_licenses": [],
+    # Link to the Google Business Profile. Once it is filled in, the home page and footer link to the reviews.
+    "google_profile": "",
     # Housecall Pro
     "hcp_org": "Kennedy-and-Smith-Mechanical",
     "hcp_book_token": "a8d62a41ba21462caf2a9f9c9c8bf10e",
@@ -28,35 +30,41 @@ SITE = {
     "preview": True,
 }
 
-# The two owners. Each has his own inbox: Bob takes plumbing and water, Joe takes heating and cooling.
+# The two owners. Each has his own inbox: Bob takes plumbing, Joe takes HVAC.
 # The first email is the one given to search engines as the business contact.
 OWNERS = [
     {
         "name": "Bob Smith",
         "role": "Master plumber",
-        "trade": "Plumbing and water",
+        "trade": "Plumbing",
         "does": "Water heaters, water filtration and softeners.",
         "email": "bob@kandsmechanical.com",
     },
     {
         "name": "Joe Kennedy",
         "role": "Senior HVAC technician",
-        "trade": "Heating and cooling",
-        "does": "Furnaces, boilers, central air, heat pumps and ductless systems.",
+        "trade": "HVAC",
+        "does": "Furnaces, boilers, central air, heat pumps, ductless systems and commercial rooftop units.",
         "email": "joe@kandsmechanical.com",
     },
 ]
 
+# Customer reviews for the home page. Paste real ones only, in the customer's own words, e.g.
+#   {"name": "Pat M.", "stars": 5, "text": "What they wrote."},
+# Leave the list empty and the section does not appear.
+REVIEWS = []
+
 # Shown in the preview checklist drawer. Delete items as Bobby answers them.
 TO_CONFIRM = [
+    ("Booking options", "You asked for Request an appointment and Request an estimate in place of the list of services. That list comes from your Housecall Pro Price Book, not from this site. Add those two as services there, turn on Show the service in Online Booking for them, and turn it off for everything else."),
+    ("Commercial rooftop units", "The HVAC page now has a rooftop unit section. It lists gas and electric units, heat pump units, curb adapters, crane lifts, controls and economizers. Strike anything that does not apply."),
+    ("Reviews", "Your Google profile is verified. Send the link to it and the reviews you want shown, and they go on the home page."),
     ("Registration number", "PA162454 is in the footer as the Pennsylvania Home Improvement Contractor number. Confirm that is what it is. If Bob wants his master plumber license number listed as well, send it."),
     ("Town lists", "The Delaware County and Main Line towns are our picks. Strike any town you do not want calls from."),
     ("What you install", "The service pages list softeners, carbon filters and salt-free conditioners; furnaces, boilers, central air, heat pumps and ductless; tank, tankless and heat pump water heaters. Strike anything you do not sell."),
     ("Water heater repairs", "The water heater page sells replacement only. Say so if you want repair calls too."),
     ("Promises in the copy", "Insured, a price before work starts, a water test before quoting treatment, old equipment taken away, and cleanup before leaving. Strike anything you would not put in writing."),
-    ("Online booking menu", "The Book online button opens Housecall Pro. The services listed there should match the three on this site."),
-    ("Reviews", "There are no testimonials on the site. Real Google reviews go in once the Business Profile verification clears."),
-    ("Photos", "Every photo is one of your jobs. A picture of Bob and Joe, and one of the truck, would finish the About page. Town names for the photo captions would help too."),
+    ("Photos", "Every photo is one of your jobs. Still wanted: Bob and Joe together, the truck, and a rooftop unit job for the commercial section. Town names for the captions would help too."),
 ]
 
 AREAS_SHORT = "Delaware County and the Main Line"
@@ -108,25 +116,72 @@ JOBS = {
 }
 
 # The four photos in the home page's work row, each linking to its service page.
-HOME_JOBS = [("boiler", "hvac-replacement"), ("condensers", "hvac-replacement"), ("water-heaters", "water-heaters"), ("filtration", "water-filtration")]
+HOME_JOBS = [("boiler", "hvac"), ("condensers", "hvac"), ("water-heaters", "water-heaters"), ("filtration", "water-filtration")]
+
+# The first paragraph on the home page, in the owner's words.
+HOME_INTRO = "Kennedy &amp; Smith Mechanical is a locally owned and operated plumbing and HVAC company. We specialize in keeping homes and businesses comfortable year-round throughout Delaware County and the Main Line. We take pride in providing quality workmanship and dependable service to our local community."
+
+# The "What do you need?" box on the home page: the problem, where it leads, and the link.
+TRIAGE = [
+    ("Furnace, boiler or AC on its last legs", "HVAC replacement", "hvac.html"),
+    ("Rooftop unit on a commercial building", "Commercial HVAC", "hvac.html#commercial"),
+    ("Water heater leaking or running out", "Plumbing: water heaters", "water-heaters.html"),
+    ("Hard water, spots or a bad taste", "Plumbing: water treatment", "water-filtration.html"),
+]
+
+# The site is organised around two trades: Plumbing and HVAC.
+# Plumbing is a short page leading to its two services, the entries in SERVICES marked "parent": "plumbing".
+# HVAC is one full page, the "hvac" entry in SERVICES, with a commercial rooftop section.
+PLUMBING = {
+    "slug": "plumbing",
+    "icon": "wrench",
+    "name": "Plumbing",
+    "card": "Water heaters and water treatment, installed by a master plumber.",
+    "card_points": ["Water heater replacement", "Whole-house water filtration", "Water softeners and conditioners"],
+    "title": "Plumbing: Water Heaters & Water Treatment | Delaware County & Main Line | Kennedy & Smith Mechanical",
+    "desc": "Plumbing by a master plumber in Delaware County and on the Main Line: water heater replacement, whole-house water filtration and water softeners. Book online.",
+    "h1": "Plumbing",
+    "lede": "Bob Smith is a master plumber. On the plumbing side we keep to two jobs and do both start to finish: replacing water heaters, and fitting water filtration and softeners.",
+    "cta": ("Water heater or water treatment?", "Book a visit online or call. Bob will look at what you have and price the job."),
+}
 
 SERVICES = [
     {
-        "slug": "hvac-replacement",
+        "slug": "hvac",
         "icon": "hvac",
-        "name": "HVAC replacement",
-        "card": "New furnaces, boilers, central air, heat pumps and ductless systems.",
-        "card_points": ["Furnaces and boilers", "Central air and heat pumps", "Ductless mini-splits"],
-        "triage": ("Furnace, boiler or AC on its last legs", "Heating and cooling replacement"),
-        "title": "Furnace, Boiler & AC Replacement | Delaware County & Main Line | Kennedy & Smith Mechanical",
-        "desc": "Furnace, boiler, central air, heat pump and ductless system replacement in Delaware County and on the Main Line. Sized to the house and installed by the owners. Book online.",
-        "h1": "Heating and cooling system replacement",
-        "lede": "When the furnace, boiler or air conditioner is at the end of its life, we size the new system to the house, install it ourselves and take the old one away.",
+        "name": "HVAC",
+        "card": "Heating and cooling replacement for homes, and rooftop units for commercial buildings.",
+        "card_points": ["Furnaces and boilers", "Central air and heat pumps", "Ductless mini-splits", "Commercial rooftop units"],
+        "title": "HVAC Replacement: Furnace, Boiler, AC & Rooftop Units | Delaware County & Main Line | Kennedy & Smith Mechanical",
+        "desc": "Furnace, boiler, central air, heat pump and ductless replacement for homes, and rooftop unit replacement for commercial buildings, in Delaware County and on the Main Line. Book online.",
+        "h1": "Heating and cooling replacement",
+        "lede": "When the furnace, boiler or air conditioner is at the end of its life, we size the new system to the building, install it ourselves and take the old one away. That goes for homes and for rooftop units on commercial buildings.",
+        # The two cards shown under HVAC on the services page.
+        "split": [
+            {"icon": "hvac", "name": "Home system replacement", "href": "hvac.html",
+             "text": "Furnaces, boilers, central air, heat pumps and ductless systems, sized to the house.",
+             "points": ["Gas furnaces", "Hot water boilers", "Central air and heat pumps", "Ductless mini-splits"]},
+            {"icon": "roof", "name": "Commercial rooftop units", "href": "hvac.html#commercial",
+             "text": "Packaged rooftop units replaced on shops, offices, restaurants and other commercial buildings.",
+             "points": ["Gas and electric units", "Heat pump units", "Curb adapters", "Crane lift and old unit removal"]},
+        ],
+        # The commercial section on the HVAC page. Its anchor is hvac.html#commercial.
+        "commercial": {
+            "label": "For businesses",
+            "h": "Commercial rooftop unit replacement",
+            "lede": "We replace packaged rooftop units on shops, offices, restaurants and other commercial buildings across Delaware County and the Main Line.",
+            "items": [
+                "Gas and electric packaged units", "Heat pump rooftop units", "Like-for-like and higher-efficiency swaps",
+                "Curb adapters where the new unit does not fit the old curb", "Crane lift and old unit removal", "Gas, electrical and condensate reconnection",
+                "Thermostats and controls", "Economizers and fresh-air dampers", "Start-up and testing",
+            ],
+            "note": ("Calling about a rooftop unit?", "Have the model number and tonnage from the unit's nameplate, or a photo of it, and tell us what the space is used for. That is enough for us to start on a price before the site visit."),
+        },
         "photo": "furnace",
         "handle_h": "What we replace and install",
         "handle": [
-            "Gas furnaces", "Hot water boilers", "High-efficiency wall-hung boilers",
-            "Central air conditioners", "Heat pumps", "Ductless mini-splits",
+            "Gas furnaces", "Hot water boilers", "Central air conditioners",
+            "Heat pumps", "Ductless mini-splits", "Commercial rooftop units",
             "Air handlers and coils", "Ductwork changes for the new system", "Boiler piping and circulators",
             "Thermostats and zone controls", "Venting and condensate drains", "Old equipment removal",
         ],
@@ -155,9 +210,9 @@ SERVICES = [
         "slug": "water-heaters",
         "icon": "tank",
         "name": "Water heaters",
+        "parent": "plumbing",
         "card": "Tank, tankless and heat pump water heaters, replaced and installed.",
         "card_points": ["Leaking or failed tanks", "Tankless upgrades", "Gas and electric"],
-        "triage": ("Water heater leaking or running out", "Water heater replacement"),
         "title": "Water Heater Replacement & Installation | Delaware County & Main Line | Kennedy & Smith Mechanical",
         "desc": "Water heater replacement in Delaware County and on the Main Line. Gas, electric, tankless and heat pump water heaters, installed by a master plumber. Book online.",
         "h1": "Water heater replacement",
@@ -193,9 +248,9 @@ SERVICES = [
         "slug": "water-filtration",
         "icon": "drop",
         "name": "Water filtration and softeners",
+        "parent": "plumbing",
         "card": "Whole-house filters, softeners and conditioners, matched to your water.",
         "card_points": ["Hard water and scale", "Chlorine taste and smell", "Whole-house systems"],
-        "triage": ("Hard water, spots or a bad taste", "Water filtration and softeners"),
         "title": "Water Filtration & Water Softener Installation | Delaware County & Main Line | Kennedy & Smith Mechanical",
         "desc": "Whole-house water filtration and water softener installation in Delaware County and on the Main Line. We test your water first, then fit the system to it. Book online.",
         "h1": "Water filtration and softeners",
@@ -234,9 +289,9 @@ AREA_PAGES = [
         "slug": "delaware-county",
         "name": "Delaware County",
         "where": "in Delaware County",
-        "title": "Delaware County HVAC Replacement, Water Heaters & Water Treatment | Kennedy & Smith Mechanical",
-        "desc": "Heating and cooling replacement, water heaters and water treatment across Delaware County, PA: Havertown, Drexel Hill, Springfield, Broomall, Newtown Square, Media and more. Book online.",
-        "h1": "HVAC, water heaters and water treatment in Delaware County",
+        "title": "Delaware County Plumbing & HVAC | Water Heaters, Water Treatment, HVAC Replacement | Kennedy & Smith Mechanical",
+        "desc": "Plumbing and HVAC across Delaware County, PA: water heaters, water treatment, heating and cooling replacement and commercial rooftop units. Havertown, Drexel Hill, Springfield, Broomall, Newtown Square, Media and more. Book online.",
+        "h1": "Plumbing and HVAC in Delaware County",
         "lede": "Our home county. Havertown, Drexel Hill and Upper Darby through Springfield, Broomall, Newtown Square and Media.",
         "card": "Home base. Twins in Drexel Hill, postwar singles in Springfield, newer homes out past Media.",
         "towns": ["Havertown", "Drexel Hill", "Upper Darby", "Lansdowne", "Clifton Heights", "Springfield", "Morton", "Swarthmore", "Wallingford", "Media", "Broomall", "Newtown Square", "Ridley Park", "Folsom", "Aston", "Glen Mills", "Garnet Valley"],
@@ -248,16 +303,16 @@ AREA_PAGES = [
             ("Water", "Aqua Pennsylvania in most towns. Chester Water Authority serves parts of the southern and western county. Hardness varies, so we test before recommending treatment."),
             ("Gas and electric", "PECO. Their gas emergency line is 1-800-841-4141."),
             ("Permits", "Handled by each township or borough. We tell you up front if your job needs one."),
-            ("Common jobs", "Furnace and central air replacements, new boilers in older twins, water heaters, and softeners or whole-house filters."),
+            ("Common jobs", "Furnace and central air replacements, new boilers in older twins, water heaters, softeners and whole-house filters, and rooftop units on commercial buildings."),
         ],
     },
     {
         "slug": "main-line",
         "name": "The Main Line",
         "where": "on the Main Line",
-        "title": "Main Line HVAC Replacement, Water Heaters & Water Treatment | Kennedy & Smith Mechanical",
-        "desc": "Heating and cooling replacement, water heaters and water treatment for Main Line homes from Narberth and Ardmore through Bryn Mawr, Wayne and Paoli. Book online.",
-        "h1": "HVAC, water heaters and water treatment on the Main Line",
+        "title": "Main Line Plumbing & HVAC | Water Heaters, Water Treatment, HVAC Replacement | Kennedy & Smith Mechanical",
+        "desc": "Plumbing and HVAC for Main Line homes and businesses: water heaters, water treatment, heating and cooling replacement and commercial rooftop units, from Narberth and Ardmore through Bryn Mawr, Wayne and Paoli. Book online.",
+        "h1": "Plumbing and HVAC on the Main Line",
         "lede": "From Narberth and Ardmore out through Bryn Mawr, Villanova, Wayne and Paoli.",
         "card": "Stone colonials and radiator heat, from Narberth out to Malvern.",
         "towns": ["Narberth", "Merion", "Bala Cynwyd", "Wynnewood", "Ardmore", "Haverford", "Bryn Mawr", "Gladwyne", "Rosemont", "Villanova", "Radnor", "St. Davids", "Wayne", "Devon", "Berwyn", "Paoli", "Malvern"],
@@ -269,7 +324,7 @@ AREA_PAGES = [
             ("Townships", "Lower Merion and Narberth in Montgomery County, Haverford and Radnor in Delaware County, and Tredyffrin, Easttown and Willistown in Chester County. Each one sets its own permit rules."),
             ("Water", "Mostly Aqua Pennsylvania, which is headquartered in Bryn Mawr. Hardness varies, so we test before recommending treatment."),
             ("Gas and electric", "PECO. Their gas emergency line is 1-800-841-4141."),
-            ("Common jobs", "Boiler replacements, ductless systems for homes without ducts, water heaters, and whole-house filtration."),
+            ("Common jobs", "Boiler replacements, ductless systems for homes without ducts, water heaters, whole-house filtration, and rooftop units on shops and offices."),
         ],
     },
 ]
