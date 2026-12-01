@@ -228,7 +228,8 @@ def trade_cards(points=True):
 
 
 def reviews_block():
-    """Customer reviews from REVIEWS in content.py and a link to the Google profile. Nothing until one of them is filled in."""
+    """The Google rating with a link to the reviews, plus any reviews pasted into REVIEWS in content.py.
+    Nothing is shown until the profile link or a review is filled in."""
     url = SITE["google_profile"]
     if not REVIEWS and not url:
         return ""
@@ -237,10 +238,17 @@ def reviews_block():
         n = int(r.get("stars", 5))
         cards += f'<figure class="rev"><p class="rev__stars" aria-label="{n} out of 5 stars">{"&#9733;" * n}</p><blockquote>{E(r["text"])}</blockquote><figcaption><b>{E(r["name"])}</b><span>Google review</span></figcaption></figure>'
     grid = f'<div class="revs">{cards}</div>' if cards else ""
-    link = f'<p style="margin-top:28px"><a class="btn" href="{E(url)}" target="_blank" rel="noopener">Read our reviews on Google</a></p>' if url else ""
+    rate = ""
+    if url:
+        score = ""
+        if SITE["google_rating"]:
+            stars = "&#9733;" * round(float(SITE["google_rating"]))
+            score = (f'<p class="rate__score"><b>{E(SITE["google_rating"])}</b><span class="rate__stars" aria-hidden="true">{stars}</span>'
+                     f'<span>out of 5 on Google, from {SITE["google_review_count"]} reviews as of {E(SITE["google_as_of"])}</span></p>')
+        rate = f'<div class="rate">{score}<a class="btn" href="{E(url)}" target="_blank" rel="noopener">Read our reviews on Google</a></div>'
     return f"""<section class="sec sec--shop"><div class="wrap">
   <div class="sec-head sec-head--one"><div><p class="label">Reviews</p><h2 class="h2">What customers say</h2></div></div>
-  {grid}{link}
+  {grid}{rate}
 </div></section>
 
 """
@@ -586,8 +594,8 @@ def schema(slug):
             "founder": [{"@type": "Person", "name": o["name"], "jobTitle": o["role"]} for o in OWNERS],
             "potentialAction": {"@type": "ReserveAction", "target": BOOK_URL, "name": "Book online"},
         }
-        if SITE["google_profile"]:
-            biz["sameAs"] = [SITE["google_profile"]]
+        if SITE["google_maps"]:
+            biz["sameAs"] = [SITE["google_maps"]]
         blocks.append(biz)
     for s in SERVICES:
         if s["slug"] == slug:

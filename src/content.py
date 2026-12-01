@@ -20,8 +20,14 @@ SITE = {
     "pa_hic": "PA162454",
     # Municipal licenses worth listing, e.g. "Master Plumber #12345". Empty until known.
     "other_licenses": [],
-    # Link to the Google Business Profile. Once it is filled in, the home page and footer link to the reviews.
-    "google_profile": "",
+    # Google Business Profile. The link opens the profile's reviews. The rating and count are typed in
+    # by hand from the profile, so update all three together and move the date. With the link empty,
+    # nothing about Google is shown; with the rating empty, only the link is.
+    "google_profile": "https://search.google.com/local/reviews?placeid=ChIJaw1pa-bTwUcRWeaFgE777kY",
+    "google_maps": "https://www.google.com/maps?cid=5111298941694371417",  # the same profile on Google Maps, for search engines
+    "google_rating": "5.0",
+    "google_review_count": 9,
+    "google_as_of": "December 2026",
     # Housecall Pro
     "hcp_org": "Kennedy-and-Smith-Mechanical",
     "hcp_book_token": "a8d62a41ba21462caf2a9f9c9c8bf10e",
@@ -58,7 +64,7 @@ REVIEWS = []
 TO_CONFIRM = [
     ("Booking options", "You asked for Request an appointment and Request an estimate in place of the list of services. That list comes from your Housecall Pro Price Book, not from this site. Add those two as services there, turn on Show the service in Online Booking for them, and turn it off for everything else."),
     ("Commercial rooftop units", "The HVAC page now has a rooftop unit section. It lists gas and electric units, heat pump units, curb adapters, crane lifts, controls and economizers. Strike anything that does not apply."),
-    ("Reviews", "Your Google profile is verified. Send the link to it and the reviews you want shown, and they go on the home page."),
+    ("Reviews", "The home page shows your Google rating, 5.0 from 9 reviews, with a link to read them. To quote reviews on the page itself, tell us which ones you want used."),
     ("Registration number", "PA162454 is in the footer as the Pennsylvania Home Improvement Contractor number. Confirm that is what it is. If Bob wants his master plumber license number listed as well, send it."),
     ("Town lists", "The Delaware County and Main Line towns are our picks. Strike any town you do not want calls from."),
     ("What you install", "The service pages list softeners, carbon filters and salt-free conditioners; furnaces, boilers, central air, heat pumps and ductless; tank, tankless and heat pump water heaters. Strike anything you do not sell."),

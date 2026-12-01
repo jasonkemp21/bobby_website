@@ -42,9 +42,12 @@ The site is built around two trades, Plumbing and HVAC, both in `src/content.py`
 
 ## Reviews
 
-Paste real customer reviews into `REVIEWS` in `src/content.py` and put the Google Business Profile link in
-`google_profile` in `SITE`. The home page then shows a reviews section, the footer links to the profile,
-and the link is passed to search engines. With both left empty nothing is shown.
+The Google Business Profile link, rating and review count are in `SITE` in `src/content.py`
+(`google_profile`, `google_rating`, `google_review_count`, `google_as_of`). The home page shows the rating
+with a button to read the reviews, the footer links to them, and the link is passed to search engines.
+The rating and count are typed in by hand, so refresh them from the profile now and then.
+
+To quote reviews on the page itself, paste the ones the owner picks into `REVIEWS`. They appear above the rating.
 
 ## Job photos
 
