@@ -1,6 +1,7 @@
 # Kennedy & Smith Mechanical website
 
-Static site served by a Cloudflare Worker (`_worker.js` adds the preview password gate).
+Static site served by Cloudflare at https://kandsmechanical.com. It went live on December 7, 2026.
+`_worker.js` is the old preview password gate. It is no longer used.
 
 ## Change something
 
@@ -63,12 +64,12 @@ Every photo on the site is one of the owners' own installs. To add or change one
 The script drops camera data on the way out. The originals carry GPS coordinates of customers' homes,
 so never copy an original into `img/`.
 
-## Before launch
+## Going back to a private preview
 
-- Work through `TO_CONFIRM` in `src/content.py` with the owner and delete the items as they are answered.
-- Set `"preview": False` in `SITE`. That removes the checklist button and the noindex tag,
-  and opens `robots.txt` to search engines.
-- Remove the password gate: delete `main` and `run_worker_first` from `wrangler.jsonc`, or drop `_worker.js`.
+- Set `"preview": True` in `SITE` and run the build. That brings back the checklist button and the noindex tag,
+  and closes `robots.txt` to search engines.
+- To bring back the password gate, add `"main": "_worker.js"` to `wrangler.jsonc` and `"run_worker_first": true`
+  inside `assets`.
 
 ## Credits
 

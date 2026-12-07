@@ -33,7 +33,7 @@ SITE = {
     "hcp_book_token": "a8d62a41ba21462caf2a9f9c9c8bf10e",
     "hcp_lead_token": "ab7ce96b4764422dad58e3566f36a950",
     # True while the owner is still reviewing: shows the checklist button, tells search engines to stay out.
-    "preview": True,
+    "preview": False,
 }
 
 # The two owners. Each has his own inbox: Bob takes plumbing, Joe takes HVAC.
