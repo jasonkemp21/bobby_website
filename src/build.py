@@ -322,7 +322,7 @@ def page_home():
 
 def map_block():
     return f"""<div class="map">{area_map_svg()}
-  <div class="map__key"><span><i style="background:#ead9bf"></i>Where we work: Delaware County and the Main Line</span><span><i class="map__home"></i>Home base: {SITE['town']}</span></div>
+  <div class="map__key"><span><i style="background:#ead9bf"></i>Where we work: Delaware County, the Main Line and eastern Chester County</span><span><i class="map__home"></i>Home base: {SITE['town']}</span></div>
 </div>"""
 
 
@@ -431,7 +431,7 @@ def page_service(s):
 
 def page_areas():
     cards = "".join(f'<a href="{a["slug"]}.html"><h3 class="h3">{a["name"]}</h3><p>{a["card"]}</p><span class="more">{a["name"]}</span></a>' for a in AREA_PAGES)
-    return phead([("Service areas", None)], "Where we work", f"We are based in {SITE['town']} and work across Delaware County and the towns along the Main Line.") + f"""
+    return phead([("Service areas", None)], "Where we work", f"We are based in {SITE['town']} and work across Delaware County and the towns along the Main Line, out into Chester County through Paoli and Malvern.") + f"""
 <section class="sec"><div class="wrap">
   <div class="area">
     {map_block()}

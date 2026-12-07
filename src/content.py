@@ -58,19 +58,16 @@ OWNERS = [
 # Customer reviews for the home page. Paste real ones only, in the customer's own words, e.g.
 #   {"name": "Pat M.", "stars": 5, "text": "What they wrote."},
 # Leave the list empty and the section does not appear.
-REVIEWS = []
+REVIEWS = [
+    {"name": "Erik K.", "stars": 5, "text": "Great experience from start to finish. The team did an excellent job installing our new water heater. They were professional, knowledgeable, and efficient throughout the entire process. They showed up on time, explained everything clearly, and made sure the job was done right. The installation went smoothly, and they left everything clean when they finished. It\u2019s great to work with a company that takes pride in its work and genuinely cares about its customers. Highly recommend."},
+    {"name": "Peter", "stars": 5, "text": "They are friendly, professional, on time and most importantly excellent at what they do. I would highly recommend them for any plumbing work. Thanks!!"},
+    {"name": "Grace B.", "stars": 5, "text": "A seamless job done by some very nice people! I would highly recommend Kennedy and Smith Mechanical and will be using them again in the future."},
+]
 
 # Shown in the preview checklist drawer. Delete items as Bobby answers them.
 TO_CONFIRM = [
-    ("Booking options", "You asked for Request an appointment and Request an estimate in place of the list of services. That list comes from your Housecall Pro Price Book, not from this site. Add those two as services there, turn on Show the service in Online Booking for them, and turn it off for everything else."),
-    ("Commercial rooftop units", "The HVAC page now has a rooftop unit section. It lists gas and electric units, heat pump units, curb adapters, crane lifts, controls and economizers. Strike anything that does not apply."),
-    ("Reviews", "The home page shows your Google rating, 5.0 from 9 reviews, with a link to read them. To quote reviews on the page itself, tell us which ones you want used."),
-    ("Registration number", "PA162454 is in the footer as the Pennsylvania Home Improvement Contractor number. Confirm that is what it is. If Bob wants his master plumber license number listed as well, send it."),
-    ("Town lists", "The Delaware County and Main Line towns are our picks. Strike any town you do not want calls from."),
-    ("What you install", "The service pages list softeners, carbon filters and salt-free conditioners; furnaces, boilers, central air, heat pumps and ductless; tank, tankless and heat pump water heaters. Strike anything you do not sell."),
-    ("Water heater repairs", "The water heater page sells replacement only. Say so if you want repair calls too."),
-    ("Promises in the copy", "Insured, a price before work starts, a water test before quoting treatment, old equipment taken away, and cleanup before leaving. Strike anything you would not put in writing."),
-    ("Photos", "Every photo is one of your jobs. Still wanted: Bob and Joe together, the truck, and a rooftop unit job for the commercial section. Town names for the captions would help too."),
+    ("Thornton or Thorndale?", "You asked for Malvern, Paoli and Thornton. Thornton is in Delaware County near Glen Mills, and it is now on the map and the town list. If you meant Thorndale, out past Downingtown at the end of the train line, say so and we will stretch the map that far."),
+    ("Photo of the two of you", "The picture of you and Joe in front of the truck goes on the About page and the home page."),
 ]
 
 AREAS_SHORT = "Delaware County and the Main Line"
@@ -143,11 +140,11 @@ PLUMBING = {
     "icon": "wrench",
     "name": "Plumbing",
     "card": "Water heaters and water treatment, installed by a master plumber.",
-    "card_points": ["Water heater replacement", "Whole-house water filtration", "Water softeners and conditioners"],
+    "card_points": ["Water heater repair and replacement", "Whole-house water filtration", "Water softeners and conditioners"],
     "title": "Plumbing: Water Heaters & Water Treatment | Delaware County & Main Line | Kennedy & Smith Mechanical",
-    "desc": "Plumbing by a master plumber in Delaware County and on the Main Line: water heater replacement, whole-house water filtration and water softeners. Book online.",
+    "desc": "Plumbing by a master plumber in Delaware County and on the Main Line: water heater repair and replacement, whole-house water filtration and water softeners. Book online.",
     "h1": "Plumbing",
-    "lede": "Bob Smith is a master plumber. On the plumbing side we keep to two jobs and do both start to finish: replacing water heaters, and fitting water filtration and softeners.",
+    "lede": "Bob Smith is a master plumber. On the plumbing side we keep to two jobs and do both start to finish: repairing and replacing water heaters, and fitting water filtration and softeners.",
     "cta": ("Water heater or water treatment?", "Book a visit online or call. Bob will look at what you have and price the job."),
 }
 
@@ -217,25 +214,26 @@ SERVICES = [
         "icon": "tank",
         "name": "Water heaters",
         "parent": "plumbing",
-        "card": "Tank, tankless and heat pump water heaters, replaced and installed.",
-        "card_points": ["Leaking or failed tanks", "Tankless upgrades", "Gas and electric"],
-        "title": "Water Heater Replacement & Installation | Delaware County & Main Line | Kennedy & Smith Mechanical",
-        "desc": "Water heater replacement in Delaware County and on the Main Line. Gas, electric, tankless and heat pump water heaters, installed by a master plumber. Book online.",
-        "h1": "Water heater replacement",
-        "lede": "A tank that is leaking, rumbling or past ten years old. We replace it with the right size and type, pipe it in properly and take the old one away.",
+        "card": "Tank, tankless and heat pump water heaters, repaired, replaced and installed.",
+        "card_points": ["No hot water", "Leaking or failed tanks", "Tankless upgrades"],
+        "title": "Water Heater Repair & Replacement | Delaware County & Main Line | Kennedy & Smith Mechanical",
+        "desc": "Water heater repair and replacement in Delaware County and on the Main Line. Gas, electric, tankless and heat pump water heaters, installed by a master plumber. Book online.",
+        "h1": "Water heater repair and replacement",
+        "lede": "No hot water, not enough of it, or a tank that has started to leak. We repair what is worth repairing, and when it is time for a new one we fit the right size and type and take the old one away.",
         "photo": "water-heaters",
-        "handle_h": "What we install",
+        "handle_h": "What we repair and install",
         "handle": [
+            "No hot water calls", "Thermostats and heating elements", "Gas valves, thermocouples and igniters",
             "Gas tank water heaters", "Electric tank water heaters", "Tankless water heaters",
             "Heat pump water heaters", "Expansion tanks", "Relief valves and drain pans",
             "Gas line and venting changes", "New shutoffs and copper connections", "Old unit removal",
         ],
-        "signs_h": "Signs it's time to replace",
+        "signs_h": "Repair it or replace it?",
         "signs": [
+            ("No hot water at all", "On a gas unit, often the pilot, thermocouple or gas valve. On an electric unit, often a tripped breaker, a heating element or a thermostat. All of those are repairs."),
             ("Water around the base", "If the tank itself is leaking, it is finished. Shut the cold water valve above the heater and call. Water from a fitting or the relief valve is a different problem, and we will tell you which one you have."),
             ("Rumbling or popping", "Sediment has settled on the bottom and water is boiling under it. On an old tank it is a sign the end is close."),
-            ("Rusty hot water", "If only the hot side runs brown, the inside of the tank is probably corroding, and a leak usually follows."),
-            ("The unit is past ten years", "Most tank heaters last eight to twelve years. Past that, it is cheaper to replace one on your schedule than on a holiday weekend."),
+                        ("The unit is past ten years", "Most tank heaters last eight to twelve years. Past that, it is cheaper to replace one on your schedule than on a holiday weekend."),
         ],
         "side": "water-heater",
         "jobs_h": None,
@@ -243,12 +241,13 @@ SERVICES = [
         "local": ("Tank or tankless?", "A tankless unit heats water as you use it, hangs on the wall and can last around twenty years with yearly descaling. It also costs more up front and often needs a larger gas line and new venting. In a home with one or two bathrooms, a good tank is usually the better buy. We price both so you can compare."),
         "faq_h": "Water heater questions",
         "faqs": [
+            ("Is it worth repairing?", "If the tank is under about eight years old and not leaking, usually yes. Elements, thermostats, gas valves and relief valves are all replaceable parts. If the tank itself is leaking, or the unit is well past ten years, a new one is the better use of the money, and we will tell you which side of that line yours is on."),
             ("How long does a water heater last?", "A tank unit typically lasts eight to twelve years. Tankless units can reach twenty with regular descaling. The serial number on the label tells you the build date."),
             ("What size do I need?", "For a tank, 40 gallons suits most homes with two or three people and 50 gallons suits four or five. Tankless units are sized by how many fixtures run at once."),
             ("How long does the install take?", "A like-for-like tank swap usually takes a few hours. Switching to tankless or changing the fuel takes longer, because the gas line, venting or wiring often has to change."),
             ("Why does a new heater need an expansion tank?", "Water expands as it heats. In a house with a check valve or pressure reducer on the main, that pressure has nowhere to go, and it wears on the tank and the fixtures. A small expansion tank takes it up."),
         ],
-        "cta": ("Water heater on its way out?", "Book online or call with the fuel type and tank size from the label, and we will come prepared."),
+        "cta": ("Water heater acting up?", "Book online or call with the fuel type and tank size from the label, and we will come prepared."),
     },
     {
         "slug": "water-filtration",
@@ -300,7 +299,7 @@ AREA_PAGES = [
         "h1": "Plumbing and HVAC in Delaware County",
         "lede": "Our home county. Havertown, Drexel Hill and Upper Darby through Springfield, Broomall, Newtown Square and Media.",
         "card": "Home base. Twins in Drexel Hill, postwar singles in Springfield, newer homes out past Media.",
-        "towns": ["Havertown", "Drexel Hill", "Upper Darby", "Lansdowne", "Clifton Heights", "Springfield", "Morton", "Swarthmore", "Wallingford", "Media", "Broomall", "Newtown Square", "Ridley Park", "Folsom", "Aston", "Glen Mills", "Garnet Valley"],
+        "towns": ["Havertown", "Drexel Hill", "Upper Darby", "Lansdowne", "Clifton Heights", "Springfield", "Morton", "Swarthmore", "Wallingford", "Media", "Broomall", "Newtown Square", "Ridley Park", "Folsom", "Aston", "Glen Mills", "Thornton", "Garnet Valley"],
         "body": [
             "Delco housing changes as you head west. The eastern end, around Upper Darby, Drexel Hill and Lansdowne, is twins and rowhomes from the 1920s through the 1940s, most with a boiler in the basement and shared walls. Springfield, Broomall and Havertown filled in after the war with singles, capes and split-levels on forced air.",
             "Past Media, in Glen Mills and Garnet Valley, the homes are newer and larger, often with two or more heating and cooling systems. We are based in Havertown and work across all of it.",

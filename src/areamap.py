@@ -48,6 +48,10 @@ RAIL = [
 ]
 CORRIDOR = RAIL[2:]  # Overbrook west
 
+# The eastern edge of Chester County we cover, so Paoli and Malvern sit wholly inside the shaded area.
+# Drawn clipped to the Chester County outline.
+CHESTER_POCKET = [(40.078, -75.400), (40.078, -75.548), (40.000, -75.548), (39.985, -75.470), (39.990, -75.400)]
+
 # Home base, drawn larger than the other towns
 HOME = ("Havertown", 39.9810, -75.3080)
 
@@ -64,6 +68,7 @@ TOWNS = [
     ("Media", 39.9170, -75.3880, "l"),
     ("Swarthmore", 39.9020, -75.3500, "r"),
     ("Glen Mills", 39.8890, -75.4930, "b"),
+    ("Thornton", 39.9087, -75.5308, "t"),
     ("Ridley Park", 39.8810, -75.3240, "b"),
     ("Broomall", 39.9815, -75.3566, "b"),
 ]
@@ -100,10 +105,11 @@ def area_map_svg():
     o = []
     o.append(f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="map-t map-d" xmlns="http://www.w3.org/2000/svg">')
     o.append('<title id="map-t">Kennedy &amp; Smith Mechanical service area</title>')
-    o.append('<desc id="map-d">Map of the service area: Delaware County and the Main Line rail corridor from Overbrook to Malvern, with the home base in Havertown marked.</desc>')
+    o.append('<desc id="map-d">Map of the service area: Delaware County, the Main Line rail corridor from Overbrook to Malvern, and the eastern edge of Chester County around Paoli and Malvern, with the home base in Havertown marked.</desc>')
     o.append("<style>"
              ".out{fill:#f1f2ee;stroke:#b9bcb5;stroke-width:1}"
              ".core{fill:#ead9bf;stroke:#101113;stroke-width:2.2}"
+             ".pocket{fill:#ead9bf;stroke:#101113;stroke-width:2.2;stroke-dasharray:7 5}"
              ".corr{fill:none;stroke:#c8a880;stroke-width:34;stroke-linecap:round;stroke-linejoin:round;opacity:.62}"
              ".rail{fill:none;stroke:#101113;stroke-width:3}"
              ".tie{fill:none;stroke:#101113;stroke-width:9;stroke-dasharray:1.6 9}"
@@ -117,6 +123,10 @@ def area_map_svg():
              "</style>")
     o.append(f'<rect width="{W}" height="{H}" fill="#d5d8d2"/>')
     for name, cls in COUNTIES:
+        if name == "Delaware_County__Pennsylvania":
+            pocket = " ".join(f"{x},{y}" for x, y in (xy(a, b) for a, b in CHESTER_POCKET))
+            o.append(f'<clipPath id="chester"><path d="{_path("Chester_County__Pennsylvania")}"/></clipPath>')
+            o.append(f'<polygon class="pocket" clip-path="url(#chester)" points="{pocket}"/>')
         o.append(f'<path class="{cls}" d="{_path(name)}"/>')
     corr = " ".join(f"{x},{y}" for x, y in (xy(a, b) for a, b in CORRIDOR))
     rail = corr
