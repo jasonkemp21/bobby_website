@@ -74,3 +74,10 @@ so never copy an original into `img/`.
 ## Credits
 
 County outlines on the service-area map: OpenStreetMap contributors (ODbL).
+
+## Hosting
+
+The site is served by GitHub Pages from the `main` branch, root folder. `CNAME` holds the domain and
+`_config.yml` keeps `src/` and the Cloudflare files off the published site. The domain's DNS points at
+GitHub: four A records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a
+CNAME for `www` to `jasonkemp21.github.io`. Every push to `main` goes live within a minute or two.

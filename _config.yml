@@ -1,0 +1,8 @@
+# GitHub Pages settings. The pages are plain HTML built by src/build.py; Jekyll only copies them.
+# Keep the build scripts and Cloudflare files off the published site.
+exclude:
+  - src
+  - preview
+  - README.md
+  - wrangler.jsonc
+  - _worker.js
